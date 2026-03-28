@@ -1,0 +1,22 @@
+{
+  "tenants": {
+    "loja1": {
+      "id": "loja1_id",
+      "name": "Loja de Teste 1",
+      "theme": "default",
+      "active": true
+    },
+    "loja2": {
+      "id": "loja2_id",
+      "name": "Loja de Teste 2",
+      "theme": "dark",
+      "active": false
+    },
+    "central": {
+      "id": "central_id",
+      "name": "Plataforma Central",
+      "theme": "admin",
+      "active": true
+    }
+  }
+}

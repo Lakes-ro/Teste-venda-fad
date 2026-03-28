@@ -1,0 +1,74 @@
+/* ============================================================
+   style.css — Estilos Globais, Variáveis, Reset, Layout Base
+   ============================================================ */
+
+:root {
+  --bg-primary:   #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary:  #1c2128;
+  --bg-card:      #21262d;
+  --bg-hover:     #30363d;
+
+  --accent:       #00d4ff;
+  --accent-dark:  #0099bb;
+  --accent-glow:  rgba(0, 212, 255, 0.15);
+
+  --success: #2ea043;
+  --warning: #d29922;
+  --danger:  #da3633;
+  --info:    #388bfd;
+
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #6e7681;
+
+  --border:        #30363d;
+  --border-subtle: #21262d;
+
+  --sidebar-w:   220px;
+  --bottomnav-h: 62px;
+  --topbar-h:    52px;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.5);
+
+  --trans: .2s ease;
+  --font:  'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:  'Fira Code', 'Cascadia Code', monospace;
+}
+
+/* ── Reset ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html  { font-size: 16px; scroll-behavior: smooth; }
+body  {
+  font-family: var(--font);
+  background:  var(--bg-primary);
+  color:       var(--text-primary);
+  line-height: 1.6;
+  min-height:  100vh;
+  overflow-x:  hidden;
+}
+a   { color: var(--accent); text-decoration: none; transition: color var(--trans); }
+a:hover { color: var(--accent-dark); }
+img { max-width: 100%; display: block; }
+input, textarea, select, button { font-family: inherit; font-size: inherit; }
+ul, ol { list-style: none; }
+
+/* ── App Shell ───────────────────────────────────────────── */
+#app-shell { display: flex; min-height: 100vh; }
+#app-shell.shell--hidden { display: none; }
+
+#main-content {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left var(--trans);
+}

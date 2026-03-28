@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Marketplace Multi-Vendor">
+  <meta name="theme-color" content="#0d1117">
+  <title>Marketplace</title>
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CSS — separados por responsabilidade -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="bottom-nav.css">
+  <link rel="stylesheet" href="modals.css">
+  <link rel="stylesheet" href="store-status.css">
+  <link rel="stylesheet" href="style-vitrine.css">
+  <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     APP SHELL — visível imediatamente, sem bloqueio de login
+     ═════════════════════════════════════════════════════════ -->
+<div id="app-shell" class="shell--hidden">
+
+  <!-- ── SIDEBAR (Desktop) ─────────────────────────────── -->
+  <aside id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo">🛍 Marketplace</div>
+      <div class="sidebar__user">
+        <div class="sidebar__avatar" id="sidebar-user-avatar">V</div>
+        <div class="sidebar__user-info">
+          <p class="sidebar__user-name" id="sidebar-user-name">Visitante</p>
+          <p class="sidebar__user-role"  id="sidebar-user-role">🛒 Vitrine</p>
+        </div>
+      </div>
+    </div>
+
+    <nav id="sidebar-menu" aria-label="Menu principal">
+      <!-- Gerado pelo navigation.js -->
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="btn btn--secondary btn--full hidden"
+              data-action="logout" data-show="logged-in">
+        ↩ Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── CONTEÚDO PRINCIPAL ────────────────────────────── -->
+  <main id="main-content">
+
+    <!-- Bannner do Sabbath Mode -->
+    <div id="sabbath-banner" role="alert" aria-live="polite"></div>
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <h1 class="topbar__title" id="topbar-title">🏪 Vitrine</h1>
+      <div class="topbar__actions">
+        <!-- Login (visitante) -->
+        <button class="btn btn--secondary btn--sm"
+                data-action="open-login" data-show="logged-out">
+          🔑 Entrar
+        </button>
+        <!-- Logout (logado) -->
+        <button class="btn btn--secondary btn--sm hidden"
+                data-action="logout" data-show="logged-in">
+          ↩ Sair
+        </button>
+        <!-- Carrinho -->
+        <div class="cart-badge-wrap">
+          <button class="btn btn--secondary btn--sm"
+                  data-action="open-cart" aria-label="Abrir carrinho">
+            🛒 Carrinho
+          </button>
+          <span data-cart-count="0" aria-label="Itens no carrinho" style="display:none">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo das seções -->
+    <div id="app-content" class="content--hidden">
+
+      <!-- ════════════════════════════════════════════════
+           VITRINE — Primeira aba, aberta a todos
+           ════════════════════════════════════════════════ -->
+      <section data-section="market" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">🏪 Vitrine</h2>
+        </div>
+
+        <!-- Banners de anúncio (clicáveis → modal fullscreen) -->
+        <div id="ads-banners" class="ads-banners" aria-label="Anúncios"></div>
+
+        <!-- Filtros -->
+        <div class="market-filters">
+          <input id="market-search" type="search" class="form-control"
+                 placeholder="🔍 Buscar produto..." autocomplete="off">
+          <select id="category-filter" class="form-control">
+            <option value="all">Todas as categorias</option>
+          </select>
+        </div>
+
+        <!-- Grid de produtos -->
+        <div id="products-grid" role="list" aria-label="Produtos disponíveis">
+          <div class="loading-state">
+            <div class="loading-spinner"></div>
+            <p>Carregando produtos...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════
+           DASHBOARD / BI — Segunda aba
+           ════════════════════════════════════════════════ -->
+      <section data-section="bi" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">📊 Dashboard</h2>
+        </div>
+
+        <!-- KPIs -->
+        <div id="bi-kpis" class="kpi-grid">
+          <div class="loading-state"><div class="loading-spinner"></div></div>
+        </div>
+
+        <!-- Dois gráficos lado a lado -->
+        <div class="chart-row">
+          <div class="chart-container">
+            <div class="card__header">
+              <h3 class="card__title">📦 Pedidos — Últimos 7 dias</h3>
+            </div>
+            <div id="bi-chart-bars"></div>
+          </div>
+          <div class="chart-container">
+            <div class="card__header">
+              <h3 class="card__title">💰 Receita — Últimos 7 dias</h3>
+            </div>
+            <div id="bi-chart-line"></div>
+          </div>
+        </div>
+
+        <!-- Top 3 produtos -->
+        <div class="card">
+          <div class="card__header">
+            <h3 class="card__title">🏆 Top Produtos</h3>
+          </div>
+          <div id="bi-top3"><p class="text--muted">Carregando...</p></div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════
+           ESTOQUE — Vendedor
+           ════════════════════════════════════════════════ -->
+      <section data-section="stock" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">📦 Meu Estoque</h2>
+          <button class="btn btn--primary" data-action="new-product">+ Novo Produto</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Categoria</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="stock-table-body">
+              <tr><td colspan="6" class="text--center text--muted">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════
+           PEDIDOS — Vendedor / Admin
+           ════════════════════════════════════════════════ -->
+      <section data-section="orders" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">📋 Pedidos</h2>
+          <button class="btn btn--secondary" data-action="export-orders">⬇ Exportar CSV</button>
+        </div>
+
+        <!-- Resumo de métricas -->
+        <div id="orders-summary"></div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#ID</th>
+                <th>Produto</th>
+                <th>Cliente</th>
+                <th>WhatsApp</th>
+                <th>Curso</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th>Alterar</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <tr><td colspan="9" class="text--center text--muted">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════
+           ANÚNCIOS — Vendedor / Admin
+           ════════════════════════════════════════════════ -->
+      <section data-section="ads" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">📣 Anúncios</h2>
+          <button class="btn btn--primary" data-action="new-ad">+ Novo Anúncio</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Status</th>
+                <th>Cliques</th>
+                <th>Criado em</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ads-table-body">
+              <tr><td colspan="5" class="text--center text--muted">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════
+           VENDEDORES — Admin Supremo
+           ════════════════════════════════════════════════ -->
+      <section data-section="sellers" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">👥 Vendedores</h2>
+        </div>
+        <div id="sellers-list">
+          <div class="loading-state"><div class="loading-spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════
+           TODOS OS PRODUTOS — Admin Supremo
+           ════════════════════════════════════════════════ -->
+      <section data-section="products" class="section section--hidden">
+        <div class="section__header">
+          <h2 class="section__title">🛍 Todos os Produtos</h2>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Categoria</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="all-products-table-body">
+              <tr><td colspan="6" class="text--center text--muted">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /app-content -->
+  </main><!-- /main-content -->
+
+  <!-- ── BOTTOM NAV (Mobile) ───────────────────────────── -->
+  <nav id="bottom-nav" aria-label="Navegação mobile">
+    <div id="bottom-nav-items">
+      <!-- Gerado pelo navigation.js -->
+    </div>
+  </nav>
+
+</div><!-- /app-shell -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — LOGIN
+     ═════════════════════════════════════════════════════════ -->
+<div id="login-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+  <div class="modal__overlay" data-modal-close></div>
+  <div class="modal__dialog modal__dialog--sm">
+    <div class="modal__header">
+      <h2 class="modal__title" id="login-modal-title">🔑 Entrar</h2>
+      <button class="modal__close" data-modal-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal__body">
+      <form id="login-form" autocomplete="on" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">E-mail</label>
+          <input id="login-email" type="email" class="form-control"
+                 placeholder="seu@email.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Senha</label>
+          <input id="login-password" type="password" class="form-control"
+                 placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn--primary btn--full btn--lg">Entrar</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — ANÚNCIO FULLSCREEN
+     ═════════════════════════════════════════════════════════ -->
+<div id="ad-fullscreen-modal" class="modal" role="dialog" aria-modal="true" aria-label="Anúncio">
+  <div class="modal__overlay" data-modal-close></div>
+  <div class="modal__dialog" style="max-width:640px;padding:0;overflow:hidden">
+    <button class="modal__close" data-modal-close aria-label="Fechar"
+            style="position:absolute;top:12px;right:12px;z-index:10;
+                   background:rgba(0,0,0,.6);border-radius:50%;
+                   width:32px;height:32px;display:flex;align-items:center;justify-content:center">✕</button>
+    <img id="ad-full-image" src="" alt="Anúncio">
+    <div class="ad-full-body">
+      <p class="ad-full-title" id="ad-full-title"></p>
+      <p class="ad-full-desc"  id="ad-full-desc"></p>
+      <a id="ad-full-link" href="#" target="_blank" rel="noopener" class="ad-full-link">
+        Ver mais →
+      </a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — CARRINHO
+     ═════════════════════════════════════════════════════════ -->
+<div id="cart-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+  <div class="modal__overlay" data-modal-close></div>
+  <div class="modal__dialog" style="max-width:460px">
+    <div class="modal__header">
+      <h2 class="modal__title" id="cart-modal-title">🛒 Carrinho</h2>
+      <button class="modal__close" data-modal-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal__body">
+      <div id="cart-items-list"></div>
+      <div class="checkout-item checkout-item--total" style="margin-top:12px">
+        <strong>Total</strong>
+        <strong id="cart-total-value">R$ 0,00</strong>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--secondary" data-modal-close>Continuar comprando</button>
+      <button class="btn btn--primary"   data-action="open-checkout">Finalizar →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — CHECKOUT
+     ═════════════════════════════════════════════════════════ -->
+<div id="checkout-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+  <div class="modal__overlay" data-modal-close></div>
+  <div class="modal__dialog">
+    <div class="modal__header">
+      <h2 class="modal__title" id="checkout-modal-title">📝 Finalizar Pedido</h2>
+      <button class="modal__close" data-modal-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal__body">
+      <!-- Resumo dos itens -->
+      <div id="checkout-summary" class="mb-12"></div>
+
+      <form id="checkout-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="checkout-name">Nome completo *</label>
+          <input id="checkout-name" type="text" class="form-control"
+                 placeholder="Seu nome" required autocomplete="name">
+        </div>
+        <div class="form-row">
+          <div class="form-group mb-0">
+            <label class="form-label" for="checkout-phone">WhatsApp *</label>
+            <input id="checkout-phone" type="tel" class="form-control"
+                   placeholder="(11) 99999-9999" required autocomplete="tel">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="checkout-email">E-mail</label>
+            <input id="checkout-email" type="email" class="form-control"
+                   placeholder="seu@email.com" autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group mt-12">
+          <label class="form-label" for="checkout-course">
+            Curso / Contexto
+            <small class="form-hint" style="display:inline">(opcional)</small>
+          </label>
+          <input id="checkout-course" type="text" class="form-control"
+                 placeholder="Ex: Python 101, Web Dev...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="checkout-payment">Forma de pagamento</label>
+          <select id="checkout-payment" class="form-control">
+            <option value="pix">PIX</option>
+            <option value="card">Cartão</option>
+            <option value="cash">Dinheiro</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full btn--lg mt-8">
+          ✅ Confirmar Pedido
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — PRODUTO (criar / editar)
+     ═════════════════════════════════════════════════════════ -->
+<div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+  <div class="modal__overlay" data-modal-close></div>
+  <div class="modal__dialog">
+    <div class="modal__header">
+      <h2 class="modal__title" id="product-modal-title">Novo Produto</h2>
+      <button class="modal__close" data-modal-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal__body">
+      <form id="product-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="product-name">Nome *</label>
+          <input id="product-name" type="text" class="form-control"
+                 placeholder="Nome do produto" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="product-description">Descrição</label>
+          <textarea id="product-description" class="form-control"
+                    rows="2" placeholder="Descreva o produto..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group mb-0">
+            <label class="form-label" for="product-price">Preço (R$) *</label>
+            <input id="product-price" type="number" class="form-control"
+                   min="0" step="0.01" placeholder="9.90" required>
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label" for="product-stock">Estoque *</label>
+            <input id="product-stock" type="number" class="form-control"
+                   min="0" step="1" placeholder="10" required>
+          </div>
+        </div>
+        <div class="form-group mt-12">
+          <label class="form-label" for="product-category">Categoria</label>
+          <input id="product-category" type="text" class="form-control"
+                 placeholder="Ex: Doces, Bebidas, Digital...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="product-image">URL da imagem</label>
+          <input id="product-image" type="url" class="form-control"
+                 placeholder="https://...">
+        </div>
+        <div class="modal__footer" style="padding:0;margin-top:12px">
+          <button type="button" class="btn btn--secondary" data-modal-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Salvar Produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL — ANÚNCIO (criar)
+     ═════════════════════════════════════════════════════════ -->
+<div id="ad-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ad-modal-title">
+  <div class="modal__overlay" data-modal-close></div>
+  <div class="modal__dialog">
+    <div class="modal__header">
+      <h2 class="modal__title" id="ad-modal-title">📣 Novo Anúncio</h2>
+      <button class="modal__close" data-modal-close aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal__body">
+      <form id="ad-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="ad-title">Título *</label>
+          <input id="ad-title" type="text" class="form-control"
+                 placeholder="Ex: Promoção de Páscoa 🐣" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ad-description">Descrição</label>
+          <textarea id="ad-description" class="form-control"
+                    rows="2" placeholder="Detalhe sua campanha..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ad-image">URL da imagem do banner *</label>
+          <input id="ad-image" type="url" class="form-control"
+                 placeholder="https://..." required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ad-link">Link de destino (opcional)</label>
+          <input id="ad-link" type="url" class="form-control"
+                 placeholder="https://...">
+        </div>
+        <div class="modal__footer" style="padding:0;margin-top:12px">
+          <button type="button" class="btn btn--secondary" data-modal-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Criar Anúncio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SCRIPTS — Ordem obrigatória de dependências
+     ═════════════════════════════════════════════════════════ -->
+<script src="config.js"></script>
+<script src="wrapper.js"></script>
+<script src="store-status.js"></script>
+<script src="utils.js"></script>
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="cart.js"></script>
+<script src="products.js"></script>
+<script src="orders.js"></script>
+<script src="order-management.js"></script>
+<script src="ads.js"></script>
+<script src="bi.js"></script>
+<script src="navigation.js"></script>
+<script src="tenants.js"></script>
+<script src="admin.js"></script>
+<script src="admin-warnings.js"></script>
+<script src="event-listeners.js"></script>
+<script src="app.js"></script>
+
+
+
+<!-- Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      console.log('[App] SW registrado:', reg.scope);
+
+      // Forçar atualização se houver SW aguardando
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+
+      reg.addEventListener('updatefound', () => {
+        const newSW = reg.installing;
+        newSW.addEventListener('statechange', () => {
+          if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+            console.log('[App] Novo SW instalado — recarregando...');
+            window.location.reload();
+          }
+        });
+      });
+    }).catch(err => console.warn('[App] Falha no SW:', err));
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      window.location.reload();
+    });
+  }
+</script>
+
+</body>
+</html>

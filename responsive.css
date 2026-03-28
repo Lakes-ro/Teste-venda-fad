@@ -1,0 +1,149 @@
+/* ============================================================
+   responsive.css — Media Queries (768px, 480px)
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   TABLET / MOBILE — max-width: 768px
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Sidebar desaparece completamente */
+  #sidebar { display: none !important; }
+
+  /* Conteúdo ocupa 100% da largura */
+  #main-content {
+    margin-left: 0 !important;
+    margin-bottom: var(--bottomnav-h);
+  }
+
+  /* Bottom Nav aparece */
+  #bottom-nav.bottom-nav--visible { display: flex !important; }
+
+  /* Seções com menos padding */
+  .section { padding: 14px 12px; }
+
+  /* Form row vira 1 coluna */
+  .form-row { grid-template-columns: 1fr; }
+
+  /* Section header empilhado */
+  .section__header { flex-direction: column; align-items: flex-start; }
+
+  /* Filtros empilhados */
+  .market-filters  { flex-direction: column; }
+
+  /* Produtos: 2 colunas */
+  #products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  /* KPIs: 2 colunas */
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Gráficos: empilhados */
+  .chart-row { grid-template-columns: 1fr; }
+
+  /* Vendedores: 1 coluna */
+  #sellers-list { grid-template-columns: 1fr; }
+
+  /* Tabela: ações empilhadas */
+  .table-actions { flex-direction: column; align-items: flex-start; }
+
+  /* Anúncios: banner menor */
+  .ad-banner { width: min(280px, 80vw); }
+  .ad-banner__image { height: 130px; }
+
+  /* Toast: full width acima do bottom nav */
+  #toast-container {
+    bottom: calc(var(--bottomnav-h) + 10px);
+    right: 12px;
+    left: 12px;
+  }
+  .toast { max-width: 100%; }
+
+  /* Modal: sobe de baixo */
+  .modal { align-items: flex-end; padding: 0; }
+  .modal__dialog {
+    max-width: 100%;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    max-height: 95vh;
+  }
+
+  /* Modal de anúncio fullscreen: tela inteira no mobile */
+  #ad-fullscreen-modal .modal__dialog {
+    max-width: 100%;
+    border-radius: 0;
+    max-height: 100vh;
+    height: 100dvh;
+  }
+  #ad-full-image { max-height: 55vh; }
+
+  /* Order summary: 2 colunas */
+  .order-summary-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Seller card: adapta no mobile */
+  .seller-card { flex-wrap: wrap; }
+  .seller-card__right {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   MOBILE PEQUENO — max-width: 480px
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+
+  /* KPIs: 1 coluna */
+  .kpi-grid { grid-template-columns: 1fr; }
+
+  /* Produtos: 2 colunas compactas */
+  #products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  /* Order summary: 1 coluna */
+  .order-summary-grid { grid-template-columns: 1fr; }
+
+  /* Tabela: fonte menor */
+  td, th { font-size: .8rem; padding: 9px 8px; }
+
+  /* Topbar título menor */
+  .topbar__title { font-size: .85rem; }
+
+  /* Botão sm ainda menor */
+  .btn--sm { padding: 4px 8px; font-size: .75rem; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   DESKTOP GRANDE — min-width: 1200px
+   ══════════════════════════════════════════════════════════ */
+@media (min-width: 1200px) {
+
+  /* Vendedores: até 4 colunas */
+  #sellers-list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  /* Produtos: mais colunas */
+  #products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+
+  /* KPIs: até 4 por linha */
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   DESKTOP EXTRA GRANDE — min-width: 1600px
+   ══════════════════════════════════════════════════════════ */
+@media (min-width: 1600px) {
+  #products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}

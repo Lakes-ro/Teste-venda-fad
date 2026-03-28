@@ -1,0 +1,129 @@
+/* ============================================================
+   bottom-nav.css — Bottom Navigation Bar (Mobile)
+   ============================================================ */
+
+#bottom-nav {
+  display: none; /* oculto por padrão — JS ativa via classe */
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--bottomnav-h);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  z-index: 200;
+  /* Safe area para iPhones com notch na parte inferior */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+#bottom-nav.bottom-nav--visible { display: flex; }
+
+#bottom-nav-items {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* ── Botão de item ───────────────────────────────────────── */
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 8px 4px;
+  transition: all var(--trans);
+  position: relative;
+}
+
+.nav-btn:hover  { color: var(--text-primary); }
+.nav-btn:active { transform: scale(.95); }
+
+.nav-btn.nav-link--active {
+  color: var(--accent);
+}
+
+/* Indicador ativo */
+.nav-btn.nav-link--active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+}
+
+.nav-btn__icon  { font-size: 1.2rem; line-height: 1; }
+.nav-btn__label { font-size: .62rem; font-weight: 500; letter-spacing: .02em; }
+
+/* ── Sabbath Banner ──────────────────────────────────────── */
+#sabbath-banner {
+  display: none;
+  background: var(--warning);
+  color: var(--bg-primary);
+  padding: 8px 16px;
+  text-align: center;
+  font-size: .85rem;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── Admin Warnings Banner ───────────────────────────────── */
+.admin-warnings-banner {
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--warning);
+  padding: 10px 16px;
+  flex-shrink: 0;
+}
+
+.admin-warnings-banner__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--warning);
+}
+
+.admin-warnings-banner__close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: var(--r-sm);
+}
+
+.admin-warnings-banner__close:hover { color: var(--text-primary); }
+
+.admin-warnings-banner__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-warnings-banner__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: .82rem;
+  color: var(--text-secondary);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.admin-warnings-banner__item:last-child { border-bottom: none; }
+.admin-warnings-banner__item--warning   { color: var(--warning); }
+.admin-warnings-banner__item--danger    { color: var(--danger); }
+.admin-warnings-banner__item--info      { color: var(--info); }
